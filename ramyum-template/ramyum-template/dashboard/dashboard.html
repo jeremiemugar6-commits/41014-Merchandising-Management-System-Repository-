@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Your System Name</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <img src="../assets/images/ramyumlogo.jpg" alt="Logo" class="header-logo">
+                <h1>Your System Name - Dashboard</h1>
+            </div>
+            <div class="header-right">
+                <span class="user-info">Welcome, User!</span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <nav class="sidebar-nav">
+                    <!-- Dashboard Overview -->
+                    <div class="nav-item active">
+                        <a href="dashboard.html" class="nav-link">
+                            <i data-lucide="layout-dashboard" class="nav-icon"></i>
+                            <span class="nav-text">Dashboard Overview</span>
+                        </a>
+                    </div>
+
+                    <!-- Example Section 1 -->
+                    <div class="nav-section">
+                        <div class="nav-section-header" onclick="toggleSection(this)">
+                            <i data-lucide="settings" class="nav-icon"></i>
+                            <span class="nav-text">SECTION 1</span>
+                            <i data-lucide="chevron-down" class="nav-arrow"></i>
+                        </div>
+                        <div class="nav-section-content">
+                            <div class="nav-item">
+                                <a href="#" class="nav-link sub-link">
+                                    <i data-lucide="package" class="nav-icon-small"></i>
+                                    <span class="nav-text">Menu Item 1</span>
+                                </a>
+                            </div>
+                            <div class="nav-item">
+                                <a href="#" class="nav-link sub-link">
+                                    <i data-lucide="truck" class="nav-icon-small"></i>
+                                    <span class="nav-text">Menu Item 2</span>
+                                </a>
+                            </div>
+                            <div class="nav-item">
+                                <a href="#" class="nav-link sub-link">
+                                    <i data-lucide="shopping-cart" class="nav-icon-small"></i>
+                                    <span class="nav-text">Menu Item 3</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Example Section 2 -->
+                    <div class="nav-section">
+                        <div class="nav-section-header" onclick="toggleSection(this)">
+                            <i data-lucide="bar-chart-3" class="nav-icon"></i>
+                            <span class="nav-text">SECTION 2</span>
+                            <i data-lucide="chevron-down" class="nav-arrow"></i>
+                        </div>
+                        <div class="nav-section-content">
+                            <div class="nav-item">
+                                <a href="#" class="nav-link sub-link">
+                                    <i data-lucide="trending-up" class="nav-icon-small"></i>
+                                    <span class="nav-text">Menu Item 4</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Example Section 3 -->
+                    <div class="nav-section">
+                        <div class="nav-section-header" onclick="toggleSection(this)">
+                            <i data-lucide="shield" class="nav-icon"></i>
+                            <span class="nav-text">SECTION 3</span>
+                            <i data-lucide="chevron-down" class="nav-arrow"></i>
+                        </div>
+                        <div class="nav-section-content">
+                            <div class="nav-item">
+                                <a href="#" class="nav-link sub-link">
+                                    <i data-lucide="users" class="nav-icon-small"></i>
+                                    <span class="nav-text">Menu Item 5</span>
+                                </a>
+                            </div>
+                            <div class="nav-item">
+                                <a href="#" class="nav-link sub-link">
+                                    <i data-lucide="sliders" class="nav-icon-small"></i>
+                                    <span class="nav-text">Menu Item 6</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Session -->
+                    <div class="nav-section">
+                        <div class="nav-section-header" onclick="toggleSection(this)">
+                            <i data-lucide="power" class="nav-icon"></i>
+                            <span class="nav-text">SESSION</span>
+                            <i data-lucide="chevron-down" class="nav-arrow"></i>
+                        </div>
+                        <div class="nav-section-content">
+                            <div class="nav-item">
+                                <a href="#" class="nav-link sub-link" onclick="logout(); return false;">
+                                    <i data-lucide="log-out" class="nav-icon-small"></i>
+                                    <span class="nav-text">Sign Out</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+            </aside>
+
+            <!-- Main Dashboard Area -->
+            <div class="dashboard-content">
+                <!-- Welcome Section -->
+                <div class="welcome-section">
+                    <div class="welcome-text">
+                        <h2>Welcome to Your Dashboard!</h2>
+                        <p>This is your main content area. Add your components here.</p>
+                    </div>
+                </div>
+
+                <!-- Example Content Cards -->
+                <div class="content-grid">
+                    <div class="content-card">
+                        <div class="card-icon-white">
+                            <i data-lucide="package" style="color: #667eea; stroke: #667eea;"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Card Title 1</h3>
+                            <p class="card-number">100</p>
+                            <span class="card-description">Description here</span>
+                        </div>
+                    </div>
+
+                    <div class="content-card">
+                        <div class="card-icon-white">
+                            <i data-lucide="users" style="color: #43e97b; stroke: #43e97b;"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Card Title 2</h3>
+                            <p class="card-number">50</p>
+                            <span class="card-description">Description here</span>
+                        </div>
+                    </div>
+
+                    <div class="content-card">
+                        <div class="card-icon-white">
+                            <i data-lucide="trending-up" style="color: #4facfe; stroke: #4facfe;"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Card Title 3</h3>
+                            <p class="card-number">75</p>
+                            <span class="card-description">Description here</span>
+                        </div>
+                    </div>
+
+                    <div class="content-card">
+                        <div class="card-icon-white">
+                            <i data-lucide="check-circle" style="color: #f5576c; stroke: #f5576c;"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Card Title 4</h3>
+                            <p class="card-number">25</p>
+                            <span class="card-description">Description here</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add your content here -->
+                <div class="custom-content">
+                    <h3>Start building your dashboard content here!</h3>
+                    <p>Replace this with your own components, tables, charts, forms, etc.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-text">
+                    Your System Name | © 2026
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
