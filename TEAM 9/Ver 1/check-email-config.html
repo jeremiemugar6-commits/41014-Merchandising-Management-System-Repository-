@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Configuration Checker - RAM-YUM Store</title>
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/auth.css">
+    
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    
+    <style>
+        .status-card {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            border: 2px solid #E5E7EB;
+        }
+        .status-card.success {
+            border-color: #10B981;
+            background: #F0FDF4;
+        }
+        .status-card.error {
+            border-color: #EF4444;
+            background: #FEF2F2;
+        }
+        .status-card.warning {
+            border-color: #F59E0B;
+            background: #FFFBEB;
+        }
+        .status-icon {
+            font-size: 48px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .status-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .status-message {
+            text-align: center;
+            color: #6B7280;
+            margin-bottom: 20px;
+        }
+        .config-details {
+            background: #F9FAFB;
+            padding: 16px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+        }
+        .config-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #E5E7EB;
+        }
+        .config-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .btn-test {
+            width: 100%;
+            padding: 12px;
+            background: #B91C1C;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 16px;
+        }
+        .btn-test:hover {
+            background: #991B1B;
+        }
+        .btn-test:disabled {
+            background: #9CA3AF;
+            cursor: not-allowed;
+        }
+        #testResult {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 6px;
+            display: none;
+        }
+        #testResult.show {
+            display: block;
+        }
+        #testResult.success {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+        #testResult.error {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+    </style>
+</head>
+<body>
+<div class="auth-container" style="max-width: 700px;">
+    <div class="auth-card">
+        <img src="assets/images/logo.jpg" alt="RAM-YUM Logo" style="width: 100px; height: 100px; object-fit: contain; margin: 0 auto 20px; display: block;">
+        <h2 class="auth-title">Email Service Configuration Checker</h2>
+        <p class="auth-subtitle">Check if your EmailJS is properly configured</p>
+        
+        <div id="statusContainer" style="margin-top: 30px;">
+            <div class="status-icon">⏳</div>
+            <div class="status-title">Checking Configuration...</div>
+            <div class="status-message">Please wait...</div>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <a href="index.html" style="color: var(--primary-red); text-decoration: none; font-weight: 500;">← Back to Login</a>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { EmailService } from './assets/js/utils/email-service.js';
+
+    const statusContainer = document.getElementById('statusContainer');
+
+    function checkConfiguration() {
+        const isConfigured = EmailService.isConfigured();
+        const config = EmailService.config;
+
+        if (isConfigured) {
+            showConfigured(config);
+        } else {
+            showNotConfigured(config);
+        }
+    }
+
+    function showConfigured(config) {
+        statusContainer.innerHTML = `
+            <div class="status-card success">
+                <div class="status-icon">✅</div>
+                <div class="status-title" style="color: #065F46;">EmailJS Configured!</div>
+                <div class="status-message" style="color: #047857;">
+                    Your email service is properly configured. Verification emails will be sent automatically.
+                </div>
+                
+                <div class="config-details">
+                    <div class="config-item">
+                        <span style="color: #6B7280;">Public Key:</span>
+                        <span style="color: #1F2937; font-weight: 600;">${config.publicKey.substring(0, 8)}...${config.publicKey.substring(config.publicKey.length - 4)}</span>
+                    </div>
+                    <div class="config-item">
+                        <span style="color: #6B7280;">Service ID:</span>
+                        <span style="color: #1F2937; font-weight: 600;">${config.serviceId}</span>
+                    </div>
+                    <div class="config-item">
+                        <span style="color: #6B7280;">Template ID:</span>
+                        <span style="color: #1F2937; font-weight: 600;">${config.templateId}</span>
+                    </div>
+                </div>
+
+                <div style="background: #FEF3C7; padding: 12px; border-radius: 6px; margin-bottom: 16px;">
+                    <strong style="color: #92400E;">📧 Test Your Email:</strong>
+                    <p style="color: #78350F; margin: 8px 0 0 0; font-size: 0.9rem;">
+                        Enter your email address below to send a test verification email.
+                    </p>
+                </div>
+
+                <input type="email" id="testEmail" placeholder="Enter your email address" class="form-input" style="margin-bottom: 8px;">
+                <button id="sendTestBtn" class="btn-test">Send Test Email</button>
+                
+                <div id="testResult"></div>
+
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #D1D5DB;">
+                    <h4 style="font-size: 1rem; margin-bottom: 8px; color: #1F2937;">What happens now?</h4>
+                    <ul style="color: #6B7280; font-size: 0.9rem; line-height: 1.6; padding-left: 20px;">
+                        <li>When you create a new user, they will receive an email automatically</li>
+                        <li>The email will contain a verification link</li>
+                        <li>Users can click the link on any device (phone, tablet, computer)</li>
+                        <li>After clicking, their account will be verified</li>
+                        <li>They can then log in to the system</li>
+                    </ul>
+                </div>
+            </div>
+        `;
+
+        // Add test button functionality
+        document.getElementById('sendTestBtn').addEventListener('click', sendTestEmail);
+    }
+
+    function showNotConfigured(config) {
+        statusContainer.innerHTML = `
+            <div class="status-card warning">
+                <div class="status-icon">⚠️</div>
+                <div class="status-title" style="color: #92400E;">EmailJS Not Configured</div>
+                <div class="status-message" style="color: #78350F;">
+                    You need to update your EmailJS credentials to send verification emails automatically.
+                </div>
+                
+                <div class="config-details">
+                    <div class="config-item">
+                        <span style="color: #6B7280;">Public Key:</span>
+                        <span style="color: #EF4444; font-weight: 600;">${config.publicKey === 'YOUR_PUBLIC_KEY' ? '❌ Not Set' : '✅ Set'}</span>
+                    </div>
+                    <div class="config-item">
+                        <span style="color: #6B7280;">Service ID:</span>
+                        <span style="color: #EF4444; font-weight: 600;">${config.serviceId === 'YOUR_SERVICE_ID' ? '❌ Not Set' : '✅ Set'}</span>
+                    </div>
+                    <div class="config-item">
+                        <span style="color: #6B7280;">Template ID:</span>
+                        <span style="color: #EF4444; font-weight: 600;">${config.templateId === 'YOUR_TEMPLATE_ID' ? '❌ Not Set' : '✅ Set'}</span>
+                    </div>
+                </div>
+
+                <div style="background: #DBEAFE; padding: 16px; border-radius: 6px; margin-bottom: 16px;">
+                    <h4 style="color: #1E40AF; font-size: 1rem; margin-bottom: 8px;">🚀 Quick Setup (3 minutes)</h4>
+                    <ol style="color: #1E3A8A; font-size: 0.9rem; line-height: 1.8; padding-left: 20px; margin: 0;">
+                        <li>Create free account at <strong>emailjs.com</strong></li>
+                        <li>Connect your Gmail account</li>
+                        <li>Create an email template</li>
+                        <li>Get your 3 credentials (Public Key, Service ID, Template ID)</li>
+                        <li>Update <code>assets/js/utils/email-service.js</code></li>
+                    </ol>
+                </div>
+
+                <div style="display: flex; gap: 12px;">
+                    <a href="QUICK_START.md" target="_blank" style="flex: 1; text-align: center; padding: 12px; background: #3B82F6; color: white; text-decoration: none; border-radius: 6px; font-weight: 600;">
+                        📖 Quick Start Guide
+                    </a>
+                    <a href="https://www.emailjs.com/" target="_blank" style="flex: 1; text-align: center; padding: 12px; background: #10B981; color: white; text-decoration: none; border-radius: 6px; font-weight: 600;">
+                        🌐 EmailJS Website
+                    </a>
+                </div>
+
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #FCD34D;">
+                    <h4 style="font-size: 1rem; margin-bottom: 8px; color: #92400E;">⚡ What happens without configuration?</h4>
+                    <p style="color: #78350F; font-size: 0.9rem; line-height: 1.6;">
+                        The system will still work, but verification links will be shown in popup messages instead of being sent via email. 
+                        You'll need to manually copy and share the links with users.
+                    </p>
+                </div>
+            </div>
+        `;
+    }
+
+    async function sendTestEmail() {
+        const emailInput = document.getElementById('testEmail');
+        const sendBtn = document.getElementById('sendTestBtn');
+        const resultDiv = document.getElementById('testResult');
+        
+        const email = emailInput.value.trim();
+        
+        if (!email || !email.includes('@')) {
+            resultDiv.className = 'error show';
+            resultDiv.textContent = '❌ Please enter a valid email address';
+            return;
+        }
+
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'Sending...';
+        resultDiv.className = '';
+        resultDiv.style.display = 'none';
+
+        try {
+            const result = await EmailService.testEmailConfiguration(email);
+            
+            if (result.success) {
+                resultDiv.className = 'success show';
+                resultDiv.innerHTML = `
+                    <strong>✅ Success!</strong><br>
+                    A test verification email has been sent to <strong>${email}</strong>.<br>
+                    Please check your inbox (and spam folder).
+                `;
+            } else {
+                resultDiv.className = 'error show';
+                resultDiv.innerHTML = `
+                    <strong>❌ Failed</strong><br>
+                    ${result.message}<br>
+                    <small>Check browser console (F12) for more details.</small>
+                `;
+            }
+        } catch (error) {
+            resultDiv.className = 'error show';
+            resultDiv.innerHTML = `
+                <strong>❌ Error</strong><br>
+                ${error.message}<br>
+                <small>Check browser console (F12) for more details.</small>
+            `;
+        } finally {
+            sendBtn.disabled = false;
+            sendBtn.textContent = 'Send Test Email';
+        }
+    }
+
+    // Run check on page load
+    checkConfiguration();
+</script>
+</body>
+</html>

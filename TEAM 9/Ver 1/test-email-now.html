@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Email - RAM-YUM Store</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 { color: #B91C1C; text-align: center; }
+        .status {
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        .success { background: #D1FAE5; color: #065F46; }
+        .error { background: #FEE2E2; color: #991B1B; }
+        .warning { background: #FEF3C7; color: #92400E; }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #B91C1C;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover { background: #991B1B; }
+        button:disabled { background: #9CA3AF; cursor: not-allowed; }
+        .info {
+            background: #EFF6FF;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+            border-left: 4px solid #3B82F6;
+        }
+        .config-details {
+            background: #F9FAFB;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 14px;
+            margin: 10px 0;
+        }
+    </style>
+    
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>📧 Test Email System</h1>
+        
+        <div id="configStatus" class="status warning">
+            🔄 Checking configuration...
+        </div>
+        
+        <div id="configDetails" class="config-details" style="display:none;"></div>
+        
+        <div class="info" id="instructions" style="display:none;">
+            <strong>✅ EmailJS is configured!</strong><br>
+            Enter your email below to send a test verification email.
+        </div>
+        
+        <div id="testForm" style="display:none;">
+            <label for="testEmail" style="font-weight:bold;">Your Email Address:</label>
+            <input type="email" id="testEmail" placeholder="your-email@gmail.com" required>
+            <button id="sendBtn" onclick="sendTestEmail()">Send Test Email</button>
+        </div>
+        
+        <div id="result" style="display:none; margin-top:20px;"></div>
+        
+        <div style="margin-top:20px; text-align:center;">
+            <a href="index.html" style="color:#B91C1C; text-decoration:none;">← Back to Login</a>
+        </div>
+    </div>
+
+    <script type="module">
+        // Import the email service
+        import { EmailService } from './assets/js/utils/email-service.js';
+        
+        // Check configuration immediately
+        checkConfig();
+        
+        async function checkConfig() {
+            const statusDiv = document.getElementById('configStatus');
+            const detailsDiv = document.getElementById('configDetails');
+            const instructionsDiv = document.getElementById('instructions');
+            const formDiv = document.getElementById('testForm');
+            
+            console.log('Checking EmailJS configuration...');
+            console.log('Config values:', EmailService.config);
+            
+            // Check if SDK is loaded
+            if (typeof emailjs === 'undefined') {
+                statusDiv.className = 'status error';
+                statusDiv.innerHTML = '❌ EmailJS SDK not loaded!<br><small>The EmailJS library failed to load. Check your internet connection.</small>';
+                return;
+            }
+            
+            // Check configuration
+            const isConfigured = EmailService.isConfigured();
+            console.log('Is configured:', isConfigured);
+            
+            if (isConfigured) {
+                // Initialize EmailJS
+                const initialized = EmailService.initialize();
+                
+                if (initialized) {
+                    statusDiv.className = 'status success';
+                    statusDiv.innerHTML = '✅ EmailJS Configured and Ready!';
+                    
+                    detailsDiv.style.display = 'block';
+                    detailsDiv.innerHTML = `
+                        <strong>Current Configuration:</strong><br>
+                        Public Key: ${EmailService.config.publicKey.substring(0, 10)}...<br>
+                        Service ID: ${EmailService.config.serviceId}<br>
+                        Template ID: ${EmailService.config.templateId}
+                    `;
+                    
+                    instructionsDiv.style.display = 'block';
+                    formDiv.style.display = 'block';
+                } else {
+                    statusDiv.className = 'status error';
+                    statusDiv.innerHTML = '❌ Initialization Failed!<br><small>Check browser console for details.</small>';
+                }
+            } else {
+                statusDiv.className = 'status warning';
+                statusDiv.innerHTML = '⚠️ EmailJS Not Configured<br><small>Check assets/js/utils/email-service.js</small>';
+                
+                detailsDiv.style.display = 'block';
+                detailsDiv.innerHTML = `
+                    <strong>Current Values:</strong><br>
+                    Public Key: ${EmailService.config.publicKey}<br>
+                    Service ID: ${EmailService.config.serviceId}<br>
+                    Template ID: ${EmailService.config.templateId}
+                `;
+            }
+        }
+        
+        // Make sendTestEmail available globally
+        window.sendTestEmail = async function() {
+            const emailInput = document.getElementById('testEmail');
+            const sendBtn = document.getElementById('sendBtn');
+            const resultDiv = document.getElementById('result');
+            
+            const email = emailInput.value.trim();
+            
+            if (!email || !email.includes('@')) {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'status error';
+                resultDiv.textContent = '❌ Please enter a valid email address';
+                return;
+            }
+            
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Sending...';
+            resultDiv.style.display = 'none';
+            
+            try {
+                console.log('Sending test email to:', email);
+                
+                const result = await EmailService.testEmailConfiguration(email);
+                
+                resultDiv.style.display = 'block';
+                
+                if (result.success) {
+                    resultDiv.className = 'status success';
+                    resultDiv.innerHTML = `
+                        ✅ <strong>Success!</strong><br>
+                        Test email sent to <strong>${email}</strong><br>
+                        <small>Check your inbox (and spam folder)</small>
+                    `;
+                } else {
+                    resultDiv.className = 'status error';
+                    resultDiv.innerHTML = `
+                        ❌ <strong>Failed:</strong> ${result.message}<br>
+                        <small>Check browser console (F12) for details</small>
+                    `;
+                }
+            } catch (error) {
+                console.error('Test error:', error);
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'status error';
+                resultDiv.innerHTML = `
+                    ❌ <strong>Error:</strong> ${error.message}<br>
+                    <small>Check browser console (F12) for details</small>
+                `;
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Send Test Email';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email - RAM-YUM Store</title>
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/auth.css">
+    
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+        .verification-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 40px;
+        }
+        .verification-icon.pending {
+            background: #FEF3C7;
+            color: #F59E0B;
+        }
+        .verification-icon.success {
+            background: #D1FAE5;
+            color: #10B981;
+        }
+        .verification-icon.error {
+            background: #FEE2E2;
+            color: #EF4444;
+        }
+        .verification-message {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .verification-message h3 {
+            font-size: 1.25rem;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+        .verification-message p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-red);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+<div class="auth-container">
+    <div class="auth-card">
+        <img src="assets/images/logo.jpg" alt="RAM-YUM Logo" style="width: 120px; height: 120px; object-fit: contain; margin: 0 auto 20px; display: block;">
+        
+        <div id="verificationContent">
+            <div class="verification-icon pending">
+                <div class="spinner"></div>
+            </div>
+            <div class="verification-message">
+                <h3>Verifying Your Email</h3>
+                <p>Please wait while we verify your email address...</p>
+            </div>
+        </div>
+
+        <div id="actionButtons" style="display:none; margin-top:20px;">
+            <a href="index.html" class="btn-primary" style="display:block; text-align:center; text-decoration:none;">Back to Login</a>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { DataService } from './assets/js/utils/data-service.js';
+    import { Security } from './assets/js/utils/security.js';
+    import { EmailService } from './assets/js/utils/email-service.js';
+    import { toast } from './assets/js/components/toast.js';
+
+    const dataService = new DataService();
+    const contentDiv = document.getElementById('verificationContent');
+    const actionButtons = document.getElementById('actionButtons');
+
+    // Get token from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get('token');
+    const userId = urlParams.get('userId');
+
+    async function verifyEmail() {
+        // Check if token and userId are provided
+        if (!token || !userId) {
+            showError('Invalid Verification Link', 'The verification link is invalid or incomplete. Please check your email and try again.');
+            return;
+        }
+
+        // Simulate network delay
+        await new Promise(resolve => setTimeout(resolve, 1500));
+
+        try {
+            const db = dataService.getDB();
+            const user = db.users.find(u => u.id === userId);
+
+            if (!user) {
+                showError('User Not Found', 'We could not find an account associated with this verification link.');
+                Security.logSecurityEvent('EMAIL_VERIFICATION_FAILED', {
+                    userId,
+                    reason: 'User not found'
+                });
+                return;
+            }
+
+            // Check if user is already verified
+            if (user.verified === true) {
+                showSuccess('Already Verified', `Your email has already been verified. You can now log in to your account.`, true);
+                Security.logSecurityEvent('EMAIL_VERIFICATION_ALREADY_VERIFIED', {
+                    userId: user.id,
+                    username: user.username,
+                    email: user.email
+                });
+                return;
+            }
+
+            // Validate token
+            const validation = Security.validateEmailVerificationToken(token, userId, user.email);
+            
+            if (!validation.valid) {
+                if (validation.reason === 'Token expired') {
+                    showError('Verification Link Expired', 'This verification link has expired. Please request a new verification email.', true);
+                } else {
+                    showError('Invalid Verification Link', `The verification link is invalid. ${validation.reason}`);
+                }
+                Security.logSecurityEvent('EMAIL_VERIFICATION_FAILED', {
+                    userId: user.id,
+                    username: user.username,
+                    email: user.email,
+                    reason: validation.reason
+                });
+                return;
+            }
+
+            // Verify the user
+            const userIndex = db.users.findIndex(u => u.id === userId);
+            if (userIndex !== -1) {
+                db.users[userIndex].verified = true;
+                db.users[userIndex].verifiedAt = new Date().toISOString();
+                dataService.saveDB(db);
+
+                // Clear pending verification
+                Security.clearPendingVerification(userId);
+
+                showSuccess('Email Verified!', `Thank you, ${user.name}! Your email has been successfully verified. You can now log in to your account.`);
+                
+                Security.logSecurityEvent('EMAIL_VERIFICATION_SUCCESS', {
+                    userId: user.id,
+                    username: user.username,
+                    email: user.email
+                });
+
+                // Redirect to login after 3 seconds
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 3000);
+            } else {
+                showError('Verification Failed', 'An unexpected error occurred during verification. Please try again.');
+            }
+
+        } catch (error) {
+            console.error('Verification error:', error);
+            showError('Verification Failed', 'An unexpected error occurred. Please try again or contact support.');
+            Security.logSecurityEvent('EMAIL_VERIFICATION_ERROR', {
+                userId,
+                error: error.message
+            });
+        }
+    }
+
+    function showSuccess(title, message, showButton = false) {
+        contentDiv.innerHTML = `
+            <div class="verification-icon success">✓</div>
+            <div class="verification-message">
+                <h3>${title}</h3>
+                <p>${message}</p>
+            </div>
+        `;
+        if (showButton) {
+            actionButtons.style.display = 'block';
+        }
+    }
+
+    function showError(title, message, showResendOption = false) {
+        contentDiv.innerHTML = `
+            <div class="verification-icon error">✗</div>
+            <div class="verification-message">
+                <h3>${title}</h3>
+                <p>${message}</p>
+            </div>
+            ${showResendOption ? `
+                <div style="margin-top:16px;">
+                    <a href="resend-verification.html${userId ? '?userId=' + userId : ''}" style="color:var(--primary-red); text-decoration:none; font-weight:500;">
+                        Request New Verification Email →
+                    </a>
+                </div>
+            ` : ''}
+        `;
+        actionButtons.style.display = 'block';
+    }
+
+    // Start verification process
+    verifyEmail();
+</script>
+</body>
+</html>

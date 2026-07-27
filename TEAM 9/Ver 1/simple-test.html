@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Email Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 { color: #B91C1C; text-align: center; }
+        .status {
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        .success { background: #D1FAE5; color: #065F46; }
+        .error { background: #FEE2E2; color: #991B1B; }
+        .warning { background: #FEF3C7; color: #92400E; }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #B91C1C;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover { background: #991B1B; }
+        button:disabled { background: #9CA3AF; cursor: not-allowed; }
+        .code {
+            background: #F9FAFB;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 14px;
+            margin: 10px 0;
+            word-break: break-all;
+        }
+    </style>
+    
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>📧 Simple Email Test</h1>
+        
+        <div id="status" class="status warning">
+            🔄 Initializing...
+        </div>
+        
+        <div id="config" class="code" style="display:none;"></div>
+        
+        <div id="testForm" style="display:none;">
+            <label for="testEmail" style="font-weight:bold;">Your Email Address:</label>
+            <input type="email" id="testEmail" placeholder="jeremiemugar7@gmail.com" value="jeremiemugar7@gmail.com">
+            <button id="sendBtn" onclick="sendEmail()">Send Test Email</button>
+        </div>
+        
+        <div id="result" style="display:none; margin-top:20px;"></div>
+        
+        <div style="margin-top:20px; text-align:center;">
+            <a href="index.html" style="color:#B91C1C; text-decoration:none;">← Back to Login</a>
+        </div>
+    </div>
+
+    <script>
+        // Configuration - YOUR ACTUAL VALUES
+        const CONFIG = {
+            publicKey: 'iodq4YstFKYzMati9',
+            serviceId: 'service_0sxl5vm',
+            templateId: 'template_ubrbh3c'
+        };
+        
+        console.log('🚀 Starting email test...');
+        console.log('Configuration:', CONFIG);
+        
+        // Check if EmailJS SDK loaded
+        setTimeout(function() {
+            const statusDiv = document.getElementById('status');
+            const configDiv = document.getElementById('config');
+            const formDiv = document.getElementById('testForm');
+            
+            if (typeof emailjs === 'undefined') {
+                statusDiv.className = 'status error';
+                statusDiv.innerHTML = '❌ EmailJS SDK Failed to Load<br><small>Check your internet connection</small>';
+                console.error('❌ EmailJS SDK not loaded');
+                return;
+            }
+            
+            console.log('✅ EmailJS SDK loaded');
+            
+            // Initialize EmailJS
+            try {
+                emailjs.init(CONFIG.publicKey);
+                console.log('✅ EmailJS initialized');
+                
+                statusDiv.className = 'status success';
+                statusDiv.innerHTML = '✅ EmailJS Ready to Send!';
+                
+                configDiv.style.display = 'block';
+                configDiv.innerHTML = '<strong>Configuration:</strong><br>' +
+                    'Public Key: ' + CONFIG.publicKey.substring(0, 10) + '...<br>' +
+                    'Service ID: ' + CONFIG.serviceId + '<br>' +
+                    'Template ID: ' + CONFIG.templateId;
+                
+                formDiv.style.display = 'block';
+                
+            } catch (error) {
+                console.error('❌ Initialization error:', error);
+                statusDiv.className = 'status error';
+                statusDiv.innerHTML = '❌ Initialization Failed<br><small>' + error.message + '</small>';
+            }
+        }, 1000);
+        
+        // Send email function
+        function sendEmail() {
+            const emailInput = document.getElementById('testEmail');
+            const sendBtn = document.getElementById('sendBtn');
+            const resultDiv = document.getElementById('result');
+            
+            const email = emailInput.value.trim();
+            
+            if (!email || !email.includes('@')) {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'status error';
+                resultDiv.textContent = '❌ Please enter a valid email address';
+                return;
+            }
+            
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Sending...';
+            resultDiv.style.display = 'none';
+            
+            console.log('📧 Attempting to send email to:', email);
+            
+            // Email parameters
+            const templateParams = {
+                to_email: email,
+                to_name: 'Test User',
+                verification_link: 'http://localhost:5500/verify-email.html?token=TEST_TOKEN&userId=TEST_USER',
+                app_name: 'RAM-YUM Store',
+                from_name: 'RAM-YUM Store',
+                reply_to: 'noreply@ramyum.com'
+            };
+            
+            console.log('Template params:', templateParams);
+            
+            // Send email
+            emailjs.send(CONFIG.serviceId, CONFIG.templateId, templateParams)
+                .then(function(response) {
+                    console.log('✅ SUCCESS!', response);
+                    
+                    resultDiv.style.display = 'block';
+                    resultDiv.className = 'status success';
+                    resultDiv.innerHTML = '✅ <strong>Email Sent Successfully!</strong><br>' +
+                        'Sent to: <strong>' + email + '</strong><br>' +
+                        '<small>Check your inbox (and spam folder)</small><br>' +
+                        '<small>Response: ' + response.status + ' ' + response.text + '</small>';
+                    
+                    sendBtn.disabled = false;
+                    sendBtn.textContent = 'Send Another Test Email';
+                })
+                .catch(function(error) {
+                    console.error('❌ FAILED!', error);
+                    
+                    resultDiv.style.display = 'block';
+                    resultDiv.className = 'status error';
+                    resultDiv.innerHTML = '❌ <strong>Failed to Send Email</strong><br>' +
+                        'Error: ' + (error.text || error.message || 'Unknown error') + '<br>' +
+                        '<small>Check console (F12) for details</small>';
+                    
+                    sendBtn.disabled = false;
+                    sendBtn.textContent = 'Try Again';
+                });
+        }
+    </script>
+</body>
+</html>

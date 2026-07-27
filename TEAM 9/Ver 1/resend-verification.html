@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resend Verification - RAM-YUM Store</title>
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/auth.css">
+    
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+        .info-box {
+            background: #EFF6FF;
+            border: 1px solid #3B82F6;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: start;
+            gap: 12px;
+        }
+        .info-box-icon {
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        .info-box-content {
+            flex: 1;
+        }
+        .info-box-content h4 {
+            margin: 0 0 4px 0;
+            color: #1E40AF;
+            font-size: 1rem;
+        }
+        .info-box-content p {
+            margin: 0;
+            color: #1E3A8A;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+<div class="auth-container">
+    <div class="auth-card">
+        <img src="assets/images/logo.jpg" alt="RAM-YUM Logo" style="width: 120px; height: 120px; object-fit: contain; margin: 0 auto 20px; display: block;">
+        <h2 class="auth-title">Resend Verification Email</h2>
+        <p class="auth-subtitle">Enter your email address to receive a new verification link.</p>
+        
+        <div class="info-box">
+            <div class="info-box-icon">ℹ️</div>
+            <div class="info-box-content">
+                <h4>Why do I need to verify?</h4>
+                <p>Email verification ensures your account security and confirms you have access to the registered email address.</p>
+            </div>
+        </div>
+
+        <form id="resendForm">
+            <div class="form-group">
+                <label for="emailInput" class="form-label">Email Address</label>
+                <input type="email" id="emailInput" class="form-input" placeholder="Enter your registered email" required>
+                <div class="input-error-text">Please enter a valid email address.</div>
+            </div>
+            
+            <button type="submit" id="resendBtn" class="btn-primary">SEND VERIFICATION EMAIL</button>
+        </form>
+
+        <div id="successMessage" style="display:none; margin-top:20px; background:#D1FAE5; border:1px solid #10B981; border-radius:8px; padding:16px;">
+            <div style="display:flex; align-items:start; gap:12px;">
+                <div style="font-size:24px;">✓</div>
+                <div style="flex:1;">
+                    <h4 style="margin:0 0 8px 0; color:#065F46; font-size:1rem;">Verification Email Sent!</h4>
+                    <p style="margin:0; color:#047857; font-size:0.9rem;">
+                        A new verification link has been sent to your email address. Please check your inbox and click the link to verify your account.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-footer">
+            Already verified? <a href="index.html">Back to Login</a>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { DataService } from './assets/js/utils/data-service.js';
+    import { Validator } from './assets/js/utils/validator.js';
+    import { Security } from './assets/js/utils/security.js';
+    import { EmailService } from './assets/js/utils/email-service.js';
+    import { toast } from './assets/js/components/toast.js';
+    import { modal } from './assets/js/components/modal.js';
+
+    const dataService = new DataService();
+    const form = document.getElementById('resendForm');
+    const emailInput = document.getElementById('emailInput');
+    const resendBtn = document.getElementById('resendBtn');
+    const successMessage = document.getElementById('successMessage');
+
+    // Check if userId is provided in URL (from login page)
+    const urlParams = new URLSearchParams(window.location.search);
+    const userIdFromUrl = urlParams.get('userId');
+
+    // Pre-fill email if userId is provided
+    if (userIdFromUrl) {
+        const db = dataService.getDB();
+        const user = db.users.find(u => u.id === userIdFromUrl);
+        if (user) {
+            emailInput.value = user.email;
+        }
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const email = emailInput.value.trim();
+
+        // Validate email
+        if (!Validator.email(email)) {
+            emailInput.classList.add('error');
+            const errorText = emailInput.closest('.form-group')?.querySelector('.input-error-text');
+            if (errorText) {
+                errorText.textContent = 'Please enter a valid email address.';
+                errorText.classList.add('show');
+            }
+            return;
+        }
+
+        emailInput.classList.remove('error');
+        const errorTextEl = emailInput.closest('.form-group')?.querySelector('.input-error-text');
+        if (errorTextEl) {
+            errorTextEl.classList.remove('show');
+        }
+
+        resendBtn.textContent = 'Sending...';
+        resendBtn.disabled = true;
+
+        // Simulate network delay
+        setTimeout(async () => {
+            try {
+                const db = dataService.getDB();
+                const user = db.users.find(u => u.email.toLowerCase() === email.toLowerCase());
+
+                if (user) {
+                    // Check if user is already verified
+                    if (user.verified === true) {
+                        toast.show('This email is already verified. You can log in now.', 'info');
+                        Security.logSecurityEvent('RESEND_VERIFICATION_ALREADY_VERIFIED', {
+                            userId: user.id,
+                            email: email
+                        });
+                        
+                        setTimeout(() => {
+                            window.location.href = 'index.html';
+                        }, 2000);
+                        return;
+                    }
+
+                    // Generate new verification token
+                    const verificationToken = Security.generateEmailVerificationToken(user.id, user.email);
+                    Security.storePendingVerification(user.id, user.email, verificationToken);
+
+                    // Log the event
+                    Security.logSecurityEvent('RESEND_VERIFICATION_EMAIL', {
+                        userId: user.id,
+                        username: user.username,
+                        email: user.email
+                    });
+
+                    // Generate verification link
+                    const verificationLink = `${window.location.origin}/verify-email.html?token=${verificationToken}&userId=${user.id}`;
+
+                    // Try to send email via EmailJS
+                    const emailResult = await EmailService.sendVerificationEmail({
+                        toEmail: user.email,
+                        toName: user.name,
+                        verificationLink: verificationLink
+                    });
+
+                    if (emailResult.success) {
+                        // Email sent successfully
+                        successMessage.style.display = 'block';
+                        form.style.display = 'none';
+                        toast.show('Verification email sent successfully!', 'success');
+                        
+                        Security.logSecurityEvent('RESEND_VERIFICATION_EMAIL_SENT', {
+                            userId: user.id,
+                            email: user.email
+                        });
+                    } else if (emailResult.showLink) {
+                        // Email service not configured, show link instead
+                        successMessage.style.display = 'block';
+                        form.style.display = 'none';
+                        
+                        setTimeout(() => {
+                            const linkHTML = `
+                                <div style="text-align:left;">
+                                    <p style="margin-bottom:12px; font-weight:600; color:#F59E0B;">⚠️ Email Service Not Configured</p>
+                                    <p style="margin-bottom:12px; color:var(--text-secondary); font-size:0.9rem;">
+                                        A new verification email has been generated, but EmailJS is not configured. Please set up EmailJS in <code>email-service.js</code> or use this verification link:
+                                    </p>
+                                    <div style="background:var(--bg-gray); padding:12px; border-radius:6px; margin-bottom:12px; word-break:break-all; font-size:0.85rem; font-family:monospace;">
+                                        ${verificationLink}
+                                    </div>
+                                    <p style="color:var(--text-secondary); font-size:0.9rem;">
+                                        <strong>Note:</strong> This link will expire in 24 hours.
+                                    </p>
+                                </div>
+                            `;
+                            
+                            modal.open('Verification Link', linkHTML, {
+                                confirmText: 'Copy Link',
+                                cancelText: 'Close',
+                                onConfirm: () => {
+                                    navigator.clipboard.writeText(verificationLink).then(() => {
+                                        toast.show('Verification link copied to clipboard!', 'success');
+                                    }).catch(() => {
+                                        toast.show('Failed to copy link. Please copy manually.', 'error');
+                                    });
+                                }
+                            });
+                        }, 500);
+
+                        toast.show('Verification link generated (email not configured).', 'warning');
+                    } else {
+                        // Email sending failed
+                        successMessage.style.display = 'block';
+                        form.style.display = 'none';
+                        
+                        setTimeout(() => {
+                            const errorHTML = `
+                                <div style="text-align:left;">
+                                    <p style="margin-bottom:12px; font-weight:600; color:#EF4444;">❌ Email Sending Failed</p>
+                                    <p style="margin-bottom:12px; color:var(--text-secondary); font-size:0.9rem;">
+                                        Error: ${emailResult.message}
+                                    </p>
+                                    <p style="margin-bottom:12px; color:var(--text-secondary); font-size:0.9rem;">
+                                        You can use this verification link:
+                                    </p>
+                                    <div style="background:var(--bg-gray); padding:12px; border-radius:6px; margin-bottom:12px; word-break:break-all; font-size:0.85rem; font-family:monospace;">
+                                        ${verificationLink}
+                                    </div>
+                                    <p style="color:var(--text-secondary); font-size:0.9rem;">
+                                        <strong>Note:</strong> This link will expire in 24 hours.
+                                    </p>
+                                </div>
+                            `;
+                            
+                            modal.open('Verification Link', errorHTML, {
+                                confirmText: 'Copy Link',
+                                cancelText: 'Close',
+                                onConfirm: () => {
+                                    navigator.clipboard.writeText(verificationLink).then(() => {
+                                        toast.show('Verification link copied to clipboard!', 'success');
+                                    }).catch(() => {
+                                        toast.show('Failed to copy link. Please copy manually.', 'error');
+                                    });
+                                }
+                            });
+                        }, 500);
+
+                        toast.show('Failed to send email. Link available to copy.', 'error');
+                    }
+                } else {
+                    // For security, don't reveal if email exists or not
+                    // Still show success message to prevent email enumeration
+                    successMessage.style.display = 'block';
+                    form.style.display = 'none';
+                    
+                    Security.logSecurityEvent('RESEND_VERIFICATION_EMAIL_NOT_FOUND', {
+                        email: email
+                    });
+                    
+                    toast.show('If an account exists, verification email has been sent.', 'info');
+                }
+
+                resendBtn.textContent = 'SEND VERIFICATION EMAIL';
+                resendBtn.disabled = false;
+
+            } catch (error) {
+                console.error('Resend error:', error);
+                toast.show('An error occurred. Please try again.', 'error');
+                resendBtn.textContent = 'SEND VERIFICATION EMAIL';
+                resendBtn.disabled = false;
+            }
+        }, 800);
+    });
+
+    // Clear validation errors on input
+    emailInput.addEventListener('input', () => {
+        emailInput.classList.remove('error');
+        emailInput.closest('.form-group')?.querySelector('.input-error-text')?.classList.remove('show');
+    });
+</script>
+</body>
+</html>

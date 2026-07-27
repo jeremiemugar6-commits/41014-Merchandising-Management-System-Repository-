@@ -1,0 +1,136 @@
+================================================================================
+   EMAIL SERVICE CONFIGURATION - COPY AND PASTE YOUR VALUES HERE
+================================================================================
+
+STEP 1: Get your credentials from EmailJS dashboard
+        Visit: https://www.emailjs.com/
+
+STEP 2: Open this file in your project:
+        📁 assets/js/utils/email-service.js
+
+STEP 3: Find lines 14-18 and replace with YOUR values:
+
+BEFORE (Default - won't work):
+────────────────────────────────────────────────────────────────────────────
+static config = {
+    publicKey: 'YOUR_PUBLIC_KEY',
+    serviceId: 'YOUR_SERVICE_ID',
+    templateId: 'YOUR_TEMPLATE_ID'
+};
+────────────────────────────────────────────────────────────────────────────
+
+AFTER (Your actual values):
+────────────────────────────────────────────────────────────────────────────
+static config = {
+    publicKey: 'Abc123XyZ456',          ← Paste YOUR Public Key here
+    serviceId: 'service_abc1234',       ← Paste YOUR Service ID here
+    templateId: 'template_xyz7890'      ← Paste YOUR Template ID here
+};
+────────────────────────────────────────────────────────────────────────────
+
+STEP 4: Save the file (Ctrl + S)
+
+STEP 5: Refresh your browser
+
+DONE! Emails will now be sent automatically! ✅
+
+================================================================================
+   WHERE TO FIND EACH VALUE
+================================================================================
+
+1. PUBLIC KEY:
+   └─ EmailJS Dashboard → Account → API Keys tab
+   └─ Copy the "Public Key" value
+   └─ Example: "Abc123XyZ456"
+
+2. SERVICE ID:
+   └─ EmailJS Dashboard → Email Services
+   └─ Look for your Gmail service
+   └─ Copy the Service ID shown
+   └─ Example: "service_abc1234"
+
+3. TEMPLATE ID:
+   └─ EmailJS Dashboard → Email Templates
+   └─ Look for your verification template
+   └─ Copy the Template ID shown
+   └─ Example: "template_xyz7890"
+
+================================================================================
+   TEST YOUR CONFIGURATION
+================================================================================
+
+Method 1: Create a test user
+   1. Login to dashboard as admin (username: admin, password: mysecurepass)
+   2. Go to Settings → Users tab
+   3. Click "Add User"
+   4. Enter YOUR email address
+   5. Click "Add User"
+   6. Check your email inbox! 📧
+
+Method 2: Use resend verification page
+   1. Open: resend-verification.html
+   2. Enter your email
+   3. Click "Send Verification Email"
+   4. Check your email inbox! 📧
+
+================================================================================
+   VERIFICATION EMAIL WILL LOOK LIKE THIS
+================================================================================
+
+From: RAM-YUM Store
+To: user@gmail.com
+Subject: Verify Your Email - RAM-YUM Store
+
+────────────────────────────────────────────────────────────────────────────
+Hi John Doe,
+
+Welcome to RAM-YUM Store! Click below to verify your email:
+
+    [ Verify Email ] ← Clickable button
+
+Or copy this link: https://yoursite.com/verify-email.html?token=...
+
+This link expires in 24 hours.
+────────────────────────────────────────────────────────────────────────────
+
+User clicks the button or link → Account verified! ✅
+
+================================================================================
+   TROUBLESHOOTING
+================================================================================
+
+❌ Email not received?
+   → Check spam/junk folder
+   → Verify all 3 values are correct (no typos)
+   → Check browser console (F12) for errors
+   → Check EmailJS dashboard → History to see if email was sent
+
+❌ "Email service not configured" message?
+   → You haven't updated the values in email-service.js
+   → Make sure you saved the file after editing
+
+❌ "Invalid public key" error?
+   → Double-check your Public Key from EmailJS dashboard
+   → Make sure there are no extra spaces
+
+❌ Still not working?
+   → Read full guide: EMAILJS_SETUP_GUIDE.md
+   → Check EmailJS documentation: https://www.emailjs.com/docs/
+
+================================================================================
+   IMPORTANT NOTES
+================================================================================
+
+✓ Free tier: 200 emails/month
+✓ Works on ALL devices (phone, tablet, computer)
+✓ Works with ANY email provider (Gmail, Outlook, Yahoo, etc.)
+✓ Verification links expire in 24 hours
+✓ Users can request new verification email if link expires
+✓ All email events are logged for security
+
+================================================================================
+
+Need more help? Read: EMAILJS_SETUP_GUIDE.md (detailed guide)
+Quick start? Read: QUICK_START.md (3-minute setup)
+
+================================================================================
