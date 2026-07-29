@@ -1,0 +1,97 @@
+<?php
+
+use App\Controllers\LoginController;
+use App\Controllers\DashboardController;
+use App\Controllers\LogoutController;
+use App\Controllers\RecruitmentController;
+use App\Controllers\ApplicantController;
+use App\Controllers\OnboardingController;
+use App\Controllers\HumanCapitalController;
+use App\Controllers\EmployeeRecordsController;
+use App\Controllers\EmployeeSelfServiceController;
+use App\Controllers\ProfileController;
+
+session_start();
+
+require '../vendor/autoload.php';
+
+$page = $_GET['page'] ?? 'login';
+$uri = $_SERVER['REQUEST_URI'];
+
+switch ($page) {
+
+    case 'login':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            (new LoginController())->login();
+        } else {
+            require '../resources/views/auth/login.php';
+        }
+        break;
+
+    case 'dashboard':
+        (new DashboardController())->index();
+        break;
+
+    case 'dashboard-growth':
+        (new DashboardController())->growthData();
+        break;
+
+    case 'applicants':
+        (new ApplicantController())->index();
+        break;
+
+    case 'review':
+        (new ApplicantController())->review();
+        break;
+
+    case 'recruitment':
+        (new RecruitmentController())->recruitment();
+        break;
+
+    case 'create':
+        (new RecruitmentController())->create();
+        break;
+
+    case 'store':
+        (new RecruitmentController())->store();
+        break;
+
+    case 'close':
+        (new RecruitmentController())->close();
+
+    case 'delete':
+        (new RecruitmentController())->delete();
+        break;
+
+    case 'update':
+        (new RecruitmentController())->update();
+        break;
+
+    case 'edit':
+        (new RecruitmentController())->edit();
+        break;
+
+    case 'onboarding':
+        (new OnboardingController())->onboarding();
+        break;
+
+    case 'human-capital':
+        (new HumanCapitalController())->humanCapital();
+        break;
+
+    case 'employee-records':
+        (new EmployeeRecordsController())->employeeRecords();
+        break;
+
+    case 'employee-self-service':
+        (new EmployeeSelfServiceController())->employeeSelfService();
+        break;
+
+    case 'logout':
+        (new LogoutController())->logout();
+        break;
+
+    default:
+        require '../resources/views/auth/login.php';
+        break;
+}
