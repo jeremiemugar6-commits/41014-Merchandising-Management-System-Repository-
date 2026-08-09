@@ -1,0 +1,955 @@
+/* ==========================================================
+   RAM-YUM — Employee Records
+   Maroon / Gold / Cream theme
+========================================================== */
+
+:root {
+    --maroon:        #6e1423;
+    --maroon-dark:   #4a0e18;
+    --maroon-light:  #8c2233;
+    --gold:          #d4a537;
+    --gold-light:    #f0d78c;
+    --cream:         #faf6ee;
+    --card-bg:       #ffffff;
+    --ink:           #2b1c1f;
+    --ink-soft:      #6f5f5f;
+    --border:        #ecdfc9;
+
+    --gray:          #6b7280;
+    --gray-bg:       #eef0f2;
+
+    --blue:          #2563eb;
+    --blue-bg:       #e5edff;
+
+    --orange:        #c2660d;
+    --orange-bg:     #fff0dd;
+
+    --green:         #1a7d4c;
+    --green-bg:      #e2f6ea;
+
+    --red:           #b8232f;
+    --red-bg:        #fce6e6;
+
+    --radius:        14px;
+
+    --shadow:
+        0 4px 16px rgba(74, 14, 24, 0.08);
+
+    --shadow-lg:
+        0 16px 48px rgba(74, 14, 24, 0.18);
+}
+
+
+/* ==========================================================
+   PAGE
+========================================================== */
+
+.employee-records-page {
+    min-height: 84.34vh;
+    padding: 28px 32px 60px;
+
+    font-family: "Nunito", "Segoe UI", sans-serif;
+    color: var(--ink);
+}
+
+
+/* ==========================================================
+   FILTER BAR
+========================================================== */
+
+.filter-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.filter-bar select {
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+
+    border-radius: 10px;
+
+    padding: 10px 14px;
+
+    font-size: 14px;
+    color: var(--ink);
+
+    min-width: 180px;
+
+    cursor: pointer;
+}
+
+.filter-bar select:focus,
+.filter-search:focus-within {
+    outline: 2px solid var(--gold);
+    outline-offset: 1px;
+}
+
+
+/* ==========================================================
+   TABLE CARD
+========================================================== */
+
+.table-card {
+    background: var(--card-bg);
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    box-shadow: var(--shadow);
+
+    overflow: hidden;
+}
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+
+/* ==========================================================
+   EMPLOYEE TABLE
+========================================================== */
+
+.employee-records-table {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    min-width: 900px;
+}
+
+.employee-records-table thead th {
+    text-align: left;
+
+    font-size: 12.5px;
+
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+
+    color: var(--ink-soft);
+
+    background: #fbf2e2;
+
+    padding: 14px 18px;
+
+    border-bottom: 1px solid var(--border);
+
+    white-space: nowrap;
+}
+
+.employee-records-table tbody td {
+    padding: 14px 18px;
+
+    border-bottom: 1px solid var(--border);
+
+    font-size: 14px;
+
+    vertical-align: middle;
+}
+
+.employee-records-table tbody tr:hover {
+    background: #fdf9f0;
+}
+
+
+/* ==========================================================
+   EMPLOYEE CELL
+========================================================== */
+
+.employee-cell {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    min-width: 220px;
+}
+
+.avatar-circle {
+    width: 38px;
+    height: 38px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--gold-light),
+            var(--gold)
+        );
+
+    color: var(--maroon-dark);
+
+    font-weight: 700;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-family: "Baloo 2", sans-serif;
+}
+
+.avatar-large {
+    width: 56px;
+    height: 56px;
+
+    font-size: 20px;
+}
+
+.sub-text {
+    display: block;
+
+    font-size: 12px;
+
+    color: var(--ink-soft);
+
+    margin-top: 2px;
+}
+
+
+/* ==========================================================
+   EMPLOYEE ID
+========================================================== */
+
+.employee-id {
+    font-size: 13px;
+
+    font-weight: 700;
+
+    color: var(--maroon-dark);
+
+    white-space: nowrap;
+}
+
+
+/* ==========================================================
+   STATUS BADGES
+========================================================== */
+
+.badge {
+    display: inline-flex;
+
+    align-items: center;
+
+    padding: 5px 12px;
+
+    border-radius: 20px;
+
+    font-size: 12.5px;
+
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+.badge-gray {
+    background: var(--gray-bg);
+    color: var(--gray);
+}
+
+.badge-blue {
+    background: var(--blue-bg);
+    color: var(--blue);
+}
+
+.badge-orange {
+    background: var(--orange-bg);
+    color: var(--orange);
+}
+
+.badge-green {
+    background: var(--green-bg);
+    color: var(--green);
+}
+
+.badge-red {
+    background: var(--red-bg);
+    color: var(--red);
+}
+
+
+/* ==========================================================
+   ACTIONS
+========================================================== */
+
+.col-actions {
+    text-align: right;
+
+    white-space: nowrap;
+}
+
+.btn-review,
+.btn-outline,
+.btn-primary,
+.btn-success,
+.btn-danger {
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    border-radius: 9px;
+
+    padding: 8px 14px;
+
+    font-size: 13.5px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    border: 1px solid transparent;
+
+    transition:
+        transform 0.12s ease,
+        opacity 0.12s ease,
+        box-shadow 0.12s ease;
+
+    text-decoration: none;
+}
+
+.btn-review:hover,
+.btn-outline:hover,
+.btn-primary:hover,
+.btn-success:hover,
+.btn-danger:hover {
+    transform: translateY(-1px);
+}
+
+.btn-review {
+    background: var(--maroon);
+    color: #fff;
+}
+
+.btn-outline {
+    background: transparent;
+
+    color: var(--maroon-dark);
+
+    border-color: var(--border);
+}
+
+.btn-primary {
+    background: var(--gold);
+
+    color: var(--maroon-dark);
+}
+
+.btn-success {
+    background: var(--green);
+
+    color: #fff;
+}
+
+.btn-danger {
+    background: var(--red);
+
+    color: #fff;
+}
+
+.btn-block {
+    width: 100%;
+
+    justify-content: center;
+}
+
+
+/* ==========================================================
+   TABLE FOOTER / PAGINATION
+========================================================== */
+
+.table-footer {
+    display: flex;
+
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 14px 18px;
+
+    font-size: 13px;
+
+    color: var(--ink-soft);
+}
+
+.pagination {
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    flex-wrap: nowrap;
+}
+
+.page-numbers {
+    display: flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    flex-wrap: nowrap;
+}
+
+.page-btn,
+.page-num {
+    border: 1px solid var(--border);
+
+    background: var(--card-bg);
+
+    border-radius: 8px;
+
+    width: 32px;
+    height: 32px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+
+    font-size: 13px;
+
+    flex-shrink: 0;
+
+    color: var(--ink);
+}
+
+.page-num.active {
+    background: var(--maroon);
+
+    color: #fff;
+
+    border-color: var(--maroon);
+}
+
+.page-btn:disabled {
+    opacity: 0.4;
+
+    cursor: not-allowed;
+}
+
+
+/* ==========================================================
+   EMPTY STATE
+========================================================== */
+
+.empty-state {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 8px;
+
+    padding: 48px 0;
+
+    color: var(--ink-soft);
+}
+
+.empty-state i {
+    font-size: 26px;
+
+    color: var(--gold);
+}
+
+/* ==========================================================
+   EMPLOYEE RECORD DETAIL PAGE
+========================================================== */
+
+.employee-record-page {
+    min-height: 84.34vh;
+
+    padding: 28px 32px 60px;
+
+    font-family: "Nunito", "Segoe UI", sans-serif;
+
+    color: var(--ink);
+}
+
+
+/* ==========================================================
+   BACK NAVIGATION
+========================================================== */
+
+.page-back {
+    margin-bottom: 18px;
+}
+
+.page-back a {
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    color: var(--maroon);
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    text-decoration: none;
+
+    transition:
+        color 0.12s ease,
+        transform 0.12s ease;
+}
+
+.page-back a:hover {
+    color: var(--maroon-dark);
+
+    transform: translateX(-2px);
+}
+
+
+/* ==========================================================
+   EMPLOYEE PROFILE HEADER
+========================================================== */
+
+.employee-profile-card {
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 20px;
+
+    background: var(--card-bg);
+
+    border: 1px solid var(--border);
+
+    border-radius: var(--radius);
+
+    box-shadow: var(--shadow);
+
+    padding: 24px 26px;
+
+    margin-bottom: 20px;
+}
+
+.employee-profile-main {
+    display: flex;
+
+    align-items: center;
+
+    gap: 16px;
+
+    min-width: 0;
+}
+
+
+/* ==========================================================
+   LARGE AVATAR
+========================================================== */
+
+.employee-profile-card .avatar-large {
+    width: 64px;
+    height: 64px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--gold-light),
+            var(--gold)
+        );
+
+    color: var(--maroon-dark);
+
+    font-size: 22px;
+
+    font-weight: 700;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-family: "Baloo 2", sans-serif;
+}
+
+
+/* ==========================================================
+   EMPLOYEE HEADER INFORMATION
+========================================================== */
+
+.employee-profile-info {
+    min-width: 0;
+}
+
+.employee-profile-info h1 {
+    margin: 0;
+
+    font-size: 24px;
+
+    line-height: 1.25;
+
+    color: var(--maroon-dark);
+
+    font-weight: 800;
+}
+
+.employee-position {
+    margin: 5px 0 3px;
+
+    color: var(--ink-soft);
+
+    font-size: 14px;
+
+    font-weight: 600;
+}
+
+.employee-number {
+    display: block;
+
+    color: var(--ink-soft);
+
+    font-size: 12.5px;
+
+    font-weight: 600;
+}
+
+.employee-profile-status {
+    flex-shrink: 0;
+}
+
+
+/* ==========================================================
+   RECORD CARDS
+========================================================== */
+
+.record-card {
+    background: var(--card-bg);
+
+    border: 1px solid var(--border);
+
+    border-radius: var(--radius);
+
+    box-shadow: var(--shadow);
+
+    overflow: hidden;
+
+    margin-bottom: 20px;
+}
+
+
+/* ==========================================================
+   RECORD CARD HEADER
+========================================================== */
+
+.record-card-header {
+    padding: 18px 22px;
+
+    border-bottom: 1px solid var(--border);
+
+    background: #fbf2e2;
+}
+
+.record-card-header h2 {
+    margin: 0;
+
+    color: var(--maroon-dark);
+
+    font-size: 16px;
+
+    font-weight: 800;
+}
+
+.record-card-header p {
+    margin: 4px 0 0;
+
+    color: var(--ink-soft);
+
+    font-size: 12.5px;
+}
+
+
+/* ==========================================================
+   RECORD INFORMATION GRID
+========================================================== */
+
+.record-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 0;
+
+    padding: 4px 22px;
+}
+
+.record-item {
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    gap: 5px;
+
+    min-height: 74px;
+
+    padding: 14px 12px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.record-item:nth-last-child(-n + 2) {
+    border-bottom: none;
+}
+
+.record-item:nth-child(odd) {
+    padding-left: 0;
+
+    padding-right: 24px;
+
+    border-right: 1px solid var(--border);
+}
+
+.record-item:nth-child(even) {
+    padding-left: 24px;
+}
+
+.record-label {
+    color: var(--ink-soft);
+
+    font-size: 11.5px;
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.04em;
+
+    font-weight: 700;
+}
+
+.record-item strong {
+    color: var(--ink);
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    word-break: break-word;
+}
+
+
+/* ==========================================================
+   RECORD ID VALUES
+========================================================== */
+
+.record-item strong[id] {
+    color: var(--maroon-dark);
+}
+
+
+/* ==========================================================
+   EMPTY RECORD STATE
+========================================================== */
+
+.employee-record-page .empty-state {
+    min-height: 260px;
+
+    justify-content: center;
+
+    padding: 48px 24px;
+}
+
+.employee-record-page .empty-state p {
+    margin: 0 0 8px;
+
+    font-size: 14px;
+}
+
+
+/* ==========================================================
+   STATUS BADGE INSIDE RECORDS
+========================================================== */
+
+.record-item .badge {
+    width: fit-content;
+}
+
+
+/* ==========================================================
+   RESPONSIVE — TABLET
+========================================================== */
+
+@media (max-width: 900px) {
+
+    .employee-record-page {
+        padding: 20px;
+    }
+
+    .employee-profile-card {
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+    .employee-profile-status {
+        align-self: flex-start;
+    }
+
+}
+
+
+/* ==========================================================
+   RESPONSIVE — MOBILE
+========================================================== */
+
+@media (max-width: 640px) {
+
+    .employee-record-page {
+        padding: 16px;
+
+        padding-bottom: 40px;
+    }
+
+    .employee-profile-card {
+        padding: 20px;
+    }
+
+    .employee-profile-main {
+        align-items: flex-start;
+
+        width: 100%;
+    }
+
+    .employee-profile-card .avatar-large {
+        width: 52px;
+        height: 52px;
+
+        font-size: 18px;
+    }
+
+    .employee-profile-info h1 {
+        font-size: 20px;
+    }
+
+    .record-grid {
+        grid-template-columns: 1fr;
+
+        padding: 4px 18px;
+    }
+
+    .record-item,
+    .record-item:nth-child(odd),
+    .record-item:nth-child(even) {
+        padding: 14px 0;
+
+        border-right: none;
+
+        border-bottom: 1px solid var(--border);
+    }
+
+    .record-item:last-child {
+        border-bottom: none;
+    }
+
+}
+
+
+/* ==========================================================
+   RESPONSIVE — SMALL MOBILE
+========================================================== */
+
+@media (max-width: 420px) {
+
+    .page-back {
+        margin-bottom: 14px;
+    }
+
+    .employee-profile-card {
+        padding: 16px;
+    }
+
+    .employee-profile-main {
+        gap: 12px;
+    }
+
+    .employee-profile-info h1 {
+        font-size: 18px;
+    }
+
+    .employee-position {
+        font-size: 13px;
+    }
+
+    .record-card-header {
+        padding: 16px 18px;
+    }
+
+    .record-card-header h2 {
+        font-size: 15px;
+    }
+
+}
+
+/* ==========================================================
+   RESPONSIVE
+========================================================== */
+
+@media (max-width: 900px) {
+
+    .employee-records-page {
+        padding: 20px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+@media (max-width: 768px) {
+
+    .table-footer {
+        flex-direction: column;
+
+        align-items: center;
+
+        gap: 12px;
+    }
+
+    .results-count {
+        text-align: center;
+    }
+
+    .pagination {
+        width: 100%;
+
+        justify-content: center;
+    }
+
+}
+
+
+@media (max-width: 560px) {
+
+    .filter-bar {
+        flex-direction: column;
+    }
+
+    .filter-bar select {
+        min-width: 100%;
+    }
+
+}
